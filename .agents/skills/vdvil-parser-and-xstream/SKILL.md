@@ -1,8 +1,6 @@
 ---
 name: vdvil-parser-and-xstream
-description: ParseFacade fallback dispatch, parser registration order in VdvilAudioConfig/VdvilWavConfig, Gson-over-XStream policy, XStream allowTypesByWildcard allowlists, and XML OldPart vs JSON dvlref resolution.
-tags: [parser, parsefacade, xstream, gson, xml, json, security]
-status: production-ready
+description: Use when editing ParseFacade, MultimediaParser implementations, parser registration in VdvilAudioConfig/VdvilWavConfig, Gson vs XStream serialization, XML allowTypesByWildcard security, or OldPart/dvlref resolution.
 ---
 
 # vdvil Parsers & XStream Security
@@ -45,6 +43,7 @@ status: production-ready
 # Re-run parser tests with debug logging to see per-parser failures
 mvn -pl composition-handler,audio-renderer,binding-layer -am test \
   -Dtest=CompositionJsonParserTest,JsonParserTest,JsonAudioParsingTest \
+  -Dsurefire.failIfNoSpecifiedTests=false \
   -Dorg.slf4j.simpleLogger.defaultLogLevel=debug
 
 # Verify XStream allowlists are present

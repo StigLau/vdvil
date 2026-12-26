@@ -1,8 +1,6 @@
 ---
 name: vdvil-testing-and-binding
-description: binding-layer composition root (BackStage, VdvilAudioConfig, VdvilWavConfig), JUnit Jupiter @Tag rules (IntegrationTest vs Deprecated), deterministic WAV testing, Store singleton state, and SLF4J logging standard.
-tags: [testing, binding-layer, junit, slf4j, integration-test, wav]
-status: production-ready
+description: Use when writing JUnit Jupiter tests, wiring BackStage/VdvilAudioConfig/VdvilWavConfig in binding-layer, running deterministic offline WAV tests, or checking SLF4J logging compliance.
 ---
 
 # vdvil Testing & Binding Layer
@@ -20,16 +18,16 @@ status: production-ready
   - `BackStage` orchestrates `prepare(...)` -> `addComposition(...)` -> `filterByTime(...)` -> `cache(...)` -> `player.appendInstructions(...)`.
 - **JUnit Jupiter tag conventions:**
   - Tag tests with `@Tag("IntegrationTest")` if they fetch media from `https://s3.amazonaws.com/dvl-test-music/...`, require network access, or open audio hardware / GUI devices.
-  - `@Tag("Deprecated")` still executes under CI (`mvn clean verify -P ex-integration`) because the `ex-integration` profile replaces `<excludedGroups>Deprecated</excludedGroups>` with `<excludedGroups>IntegrationTest</excludedGroups>`. Currently `composition-handler/.../CompositionTest.java` is the only `@Tag("Deprecated")` test (XML-parse coverage).
+  - For Surefire exclusion rules (`IntegrationTest` excluded everywhere; `@Tag("Deprecated")` runs everywhere), see `vdvil-maven-and-deps`.
 - **Logging standard:** always use SLF4J (`LoggerFactory.getLogger(getClass())`), never `System.out`, `System.err`, or `printStackTrace()`.
 
 ## Common Pitfalls
 - **Existing stdout / `printStackTrace` violations — do not copy them:**
-  - `audio-renderer/src/main/java/no/vdvil/renderer/audio/AudioRendererV2.java:35` (`System.out.println`)
-  - `composition-handler/src/main/java/no/lau/vdvil/parser/json/CompositionSerializedJson.java:37` (`System.out.println`)
-  - `renderer-v2/src/main/java/no/lau/vdvil/timing/RunnableResolutionTimer.java:18` (`e.printStackTrace()`)
+  - `audio-renderer/src/main/java/no/vdvil/renderer/audio/AudioRendererV2.java` (`System.out.println`)
+  - `composition-handler/src/main/java/no/lau/vdvil/parser/json/CompositionSerializedJson.java` (`System.out.println`)
+  - `renderer-v2/src/main/java/no/lau/vdvil/timing/RunnableResolutionTimer.java` (`printStackTrace`)
 - **Prefer `VdvilWavConfig` over `VdvilAudioConfig` in tests:** `VdvilAudioConfig` creates Swing/audio playback targets that fail or hang in headless CI.
-- **Singleton `Store.get()` leaks across tests:** any test that calls `Store.get().addTransport(...)` or exhausts `downloadAttempts` affects subsequent tests in the same JVM run.
+- **Shared `Store.get()` singleton state:** see `vdvil-store-and-cache` — mutating transports or exhausting retries in one test leaks into later tests in the same JVM.
 - **Debug logging flag:** pass `-Dorg.slf4j.simpleLogger.defaultLogLevel=debug` to surface swallowed parser failures in `ParseFacade`.
 
 ## Quick Verification
@@ -38,7 +36,7 @@ status: production-ready
 mvn clean verify -P ex-integration
 
 # Single test with debug logging
-mvn -q test -Dtest=CompositionJsonParserTest -Dorg.slf4j.simpleLogger.defaultLogLevel=debug
+mvn -q test -Dtest=CompositionJsonParserTest -Dsurefire.failIfNoSpecifiedTests=false -Dorg.slf4j.simpleLogger.defaultLogLevel=debug
 
 # Check for new System.out / printStackTrace violations
 grep -rn -E 'System\.out|System\.err|printStackTrace' \

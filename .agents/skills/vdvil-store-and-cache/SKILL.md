@@ -1,8 +1,6 @@
 ---
 name: vdvil-store-and-cache
-description: Store.get() singleton cache lifecycle, SimpleCacheImpl downloads, recursive MD5 verification/retry loop, FileRepresentation.NULL crash traps, and BackStage.cache() part-type filtering.
-tags: [cache, store, md5, simple-cache, filerepresentation, backstage]
-status: production-ready
+description: Use when working on Store.get(), SimpleCacheImpl downloads, MD5 checksum verification/retry loops, FileRepresentation.NULL handling, or BackStage.cache() part-type filtering.
 ---
 
 # vdvil Store & Cache
@@ -13,9 +11,10 @@ status: production-ready
 - Adding a new `MultimediaPart` type that must be cached before rendering.
 
 ## Core Rules / Invariants
-- **`Store.get()` is a lazy process-wide singleton:**
+- **`Store.get()` is a lazy process-wide singleton (canonical owner):**
   - Located at `simple-cache/src/main/java/no/lau/vdvil/cache/Store.java`.
   - First call creates `new Store()` with a `CacheMetadataStorageAndLookup` and registers `new SimpleCacheImpl()` as the default transport (`HTTP`, `HTTPS`, `FILE`).
+  - Because state (`CacheMetadataStorageAndLookup`, registered transports, decremented retry counters) is static and shared across the JVM, tests that mutate `Store.get()` affect subsequent tests in the same run.
 - **Recursive MD5 verification & re-download loop:**
   - `Store.cache(FileRepresentation)` checks local storage; if a file exists and `md5CheckSum()` is non-null, it computes `MD5.md5Hex(...)`.
   - On mismatch, it clears `mutable.localStorage = null` and calls `downloadFile(mutable)`.
@@ -29,12 +28,11 @@ status: production-ready
 - **`BackStage.cache(Composition)` hardcodes two types:**
   - It only caches `part instanceof AudioDescription` and `part instanceof ImageDescription`.
   - Any other `MultimediaPart` (including `LyricDescription`) is **silently skipped** without logging or error. Update `BackStage.cache()` when adding a new cacheable `MultimediaPart`.
-- **Shared singleton state across tests:** because `Store.get()` holds a single static instance with `CacheMetadataStorageAndLookup` and `transports`, tests share cached metadata, registered transports, and decremented retry counters within the same JVM.
 
 ## Quick Verification
 ```bash
 # Run offline cache unit tests (StoreTest is @Tag("IntegrationTest"))
-mvn -pl simple-cache -am test -Dtest=SimpleCacheTest
+mvn -pl simple-cache -am test -Dtest=SimpleCacheTest -Dsurefire.failIfNoSpecifiedTests=false
 
 # Check BackStage.cache() handled types
 grep -n 'instanceof' binding-layer/src/main/java/no/lau/vdvil/playback/BackStage.java

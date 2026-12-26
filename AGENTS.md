@@ -33,7 +33,7 @@ Reactor modules (`pom.xml`):
 mvn clean verify -P ex-integration   # what CI runs (excludes @Tag("IntegrationTest"))
 mvn test                             # fast feedback
 mvn -pl audio-renderer -am test      # single module + deps
-mvn -q test -Dtest=CompositionJsonParserTest  # single unit test (StoreTest is @Tag("IntegrationTest"))
+mvn -q test -Dtest=CompositionJsonParserTest -Dsurefire.failIfNoSpecifiedTests=false  # single unit test (StoreTest is @Tag("IntegrationTest"))
 ```
 
 Notes:
@@ -56,7 +56,7 @@ Notes:
 
 Skills are markdown instruction files agents load before a matching task.
 
-- **Project-local skills** live canonically in `.agents/skills/<name>/SKILL.md` (with `.claude/skills -> ../.agents/skills` for Claude Code auto-discovery). Read the matching skill before doing work in that area:
+- **Project-local skills** live canonically in `.agents/skills/<name>/SKILL.md` (with `.claude/skills -> ../.agents/skills` symlink for Claude Code auto-discovery; on Windows with `core.symlinks=false`, read `.agents/skills/` directly). Read the matching skill before doing work in that area:
 
 | Skill | Use when working on |
 |-------|---------------------|
@@ -71,7 +71,7 @@ Skills are markdown instruction files agents load before a matching task.
 ## CI
 
 - `.github/workflows/build-and-test.yml` — `mvn clean verify -P ex-integration` on JDK 21 and 25, on PRs to `master` and pushes to `master`.
-- `.github/workflows/release.yml` — release on PR merge to `master`.
+- `.github/workflows/release.yml` — cuts and publishes a release on every PR merged to `master`.
 - `.github/dependabot.yml` — weekly grouped Maven updates at repo root (excluding `deprecated/`, `play-gui*`, `play-per-view` — not built) and monthly `github-actions` updates.
 
 ## Notes for reviewers / agents
