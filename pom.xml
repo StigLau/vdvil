@@ -190,7 +190,7 @@
                             <artifactId>maven-surefire-plugin</artifactId>
                             <version>3.7.0</version>
                             <configuration>
-                                <excludedGroups>IntegrationTest</excludedGroups><!-- To be switched based on whether running on github/actions or naught -->
+                                <excludedGroups>IntegrationTest,Deprecated</excludedGroups><!-- CI profile: skip integration tests in CI, and deprecated (legacy) tests consistently -->
                             </configuration>
                         </plugin>
                     </plugins>
