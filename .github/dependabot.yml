@@ -5,10 +5,10 @@ updates:
     schedule:
       interval: weekly
     exclude-paths:
-      - "/deprecated"
-      - "/play-gui"
-      - "/play-gui-webstart-distribution"
-      - "/play-per-view"
+      - "deprecated"
+      - "play-gui"
+      - "play-gui-webstart-distribution"
+      - "play-per-view"
     groups:
       maven-dependencies:
         patterns: ["*"]
