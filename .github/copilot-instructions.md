@@ -22,8 +22,8 @@ mvn -pl <module> -am test            # one module plus dependencies
 
 ## Conventions
 
-- All dependency versions are managed in the root `pom.xml` `<dependencyManagement>` (gson, xstream, slf4j, junit). Never pin versions in module poms.
-- Tests use JUnit (Jupiter); naming `*Test`.
+- Dependency versions are declared only in the root `pom.xml` (`<dependencyManagement>` for xstream/gson and internal modules, root `<dependencies>` for slf4j/junit). Don't pin versions in module poms — sole exception: `jlayer` 1.0.1 in `audio-renderer/pom.xml`.
+- Tests use JUnit Jupiter (`@Test`, `@Tag`); most test classes end in `Test`.
 - Logging uses SLF4J, not `System.out`.
 - Keep `mvn -B clean test` green; branch from `master` and open a PR (never push to `master`, force-push is blocked).
 - Never commit `.idea/`, `.DS_Store`, `target/`, or downloaded media.
@@ -31,7 +31,4 @@ mvn -pl <module> -am test            # one module plus dependencies
 
 ## Skills
 
-Skills are markdown instruction sets to read before matching work:
-
-- Project skills: `.agents/skills/<name>/SKILL.md`
-- Shared workspace skills: `~/.pi/agent/skills/pragmatic-scripting/SKILL.md` — read before writing helper scripts, CI steps, or Makefile targets; keep automation minimal and driven by observed failures.
+Skills are markdown instruction sets to read before matching work. Project skills live in `.agents/skills/<name>/SKILL.md` — read the matching one first. If your environment provides a shared `pragmatic-scripting` skill, use it before writing helper scripts, CI steps or Makefile targets: keep automation minimal and driven by observed failures.

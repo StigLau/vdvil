@@ -25,13 +25,12 @@ Reactor modules (`pom.xml`):
 | `binding-layer` | Bindings between composition model and renderers |
 | `deprecated-utils` | Legacy helpers still used by the reactor |
 
-**Not built** (commented out of the reactor — don't spend time on them):
-`play-gui` (Scala), `play-gui-webstart-distribution`, `play-per-view`, and everything under `deprecated/`.
+**Not built** — don't spend time on them: `play-gui` (Scala), `play-gui-webstart-distribution` and `play-per-view` (all three commented out of the reactor), plus everything under `deprecated/` (not listed in the reactor at all).
 
 ## Build and test
 
 ```bash
-mvn clean verify -P ex-integration   # what CI runs (excludes @IntegrationTest / @Deprecated groups)
+mvn clean verify -P ex-integration   # what CI runs (excludes @Tag("IntegrationTest"))
 mvn test                             # fast feedback
 mvn -pl audio-renderer -am test      # single module + deps
 mvn -q test -Dtest=StoreTest         # single test
@@ -41,7 +40,8 @@ Notes:
 - Requires JDK 21+ (`maven.compiler.release=21`). CI matrix: JDK 21 and 25.
 - Some tests in `simple-cache` / renderers fetch audio from `https://s3.amazonaws.com/dvl-test-music/...` — network needed.
 - Debug logging: `-Dorg.slf4j.simpleLogger.defaultLogLevel=debug`.
-- Dependencies are versioned in the root `pom.xml` `<dependencyManagement>` (gson, xstream, slf4j, junit). Bump versions there, not in module poms. Tests use JUnit (Jupiter) via `@Test`/`@Nested`/`@Tag`.
+- Dependency versions are declared only in the root `pom.xml`: shared libraries (xstream, gson) and internal modules in `<dependencyManagement>`, slf4j and junit (Jupiter) in the root `<dependencies>` block inherited by all modules. Bump versions there, not in module poms — sole exception is `jlayer` 1.0.1, pinned in `audio-renderer/pom.xml`.
+- Tests use JUnit Jupiter (`@Test`, `@Tag`). The `ex-integration` profile excludes `IntegrationTest`-tagged tests; without the profile the default surefire config excludes the `Deprecated` group instead.
 
 ## Conventions
 
@@ -56,18 +56,14 @@ Notes:
 
 Skills are markdown instruction files agents load before a matching task.
 
-- **Project-local skills** live in `.agents/skills/<name>/SKILL.md` (create when a workflow becomes repeatable). Reference them by path.
-- **Shared workspace skills** (Pi / Claude environments) live in `~/.pi/agent/skills/`:
-  - `pragmatic-scripting` — read before writing any helper script, CI step, Makefile target, or QC glue. Ship the smallest thing that catches observed failures; don't build a framework.
-  - `agent-network` (in `~/.pi/remote/skills/`) — only when the remote-pi peer mesh tools (`list_peers`, `agent_send`) are available.
-
-If a task matches a skill, read its `SKILL.md` first.
+- **Project-local skills** live in `.agents/skills/<name>/SKILL.md` (create one when a workflow becomes repeatable). Reference them by path and read them before doing matching work.
+- Some agent environments provide shared skills outside the repo; check your own skill directory. In particular, look for a `pragmatic-scripting` skill before writing helper scripts, CI steps, Makefile targets or QC glue: ship the smallest thing that catches the observed failure and don't build a framework.
 
 ## CI
 
-- `.github/workflows/build-and-test.yml` — `mvn clean verify -P ex-integration` on JDK 21 and 25 for PRs to `master`.
-- `.github/workflows/release.yml` — release on merge to `master`.
-- `.github/dependabot.yml` — weekly grouped Maven updates at repo root; `deprecated/`, `play-gui*`, `play-per-view` are excluded because they are not built.
+- `.github/workflows/build-and-test.yml` — `mvn clean verify -P ex-integration` on JDK 21 and 25, on PRs to `master` and pushes to `master`.
+- `.github/workflows/release.yml` — release on PR merge to `master`.
+- `.github/dependabot.yml` — weekly grouped Maven updates at repo root (excluding `deprecated/`, `play-gui*`, `play-per-view` — not built) and monthly `github-actions` updates.
 
 ## Notes for reviewers / agents
 
