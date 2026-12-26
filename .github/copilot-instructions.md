@@ -11,7 +11,7 @@ See `DeveloperNotebook.md` for architecture notes and `AGENTS.md` for the full p
 ## Build and test
 
 ```bash
-mvn clean verify -P ex-integration   # CI command (excludes IntegrationTest and Deprecated tags)
+mvn clean verify -P ex-integration   # CI command (excludes IntegrationTest-tagged tests)
 mvn test                             # fast local run
 mvn -pl <module> -am test            # one module plus dependencies
 ```
