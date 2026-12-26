@@ -33,7 +33,7 @@ Reactor modules (`pom.xml`):
 mvn clean verify -P ex-integration   # what CI runs (excludes @Tag("IntegrationTest"))
 mvn test                             # fast feedback
 mvn -pl audio-renderer -am test      # single module + deps
-mvn -q test -Dtest=StoreTest         # single test
+mvn -q test -Dtest=CompositionJsonParserTest  # single unit test (StoreTest is @Tag("IntegrationTest"))
 ```
 
 Notes:
@@ -56,7 +56,16 @@ Notes:
 
 Skills are markdown instruction files agents load before a matching task.
 
-- **Project-local skills** live in `.agents/skills/<name>/SKILL.md` (create one when a workflow becomes repeatable). Reference them by path and read them before doing matching work.
+- **Project-local skills** live canonically in `.agents/skills/<name>/SKILL.md` (with `.claude/skills -> ../.agents/skills` for Claude Code auto-discovery). Read the matching skill before doing work in that area:
+
+| Skill | Use when working on |
+|-------|---------------------|
+| `vdvil-maven-and-deps` | `pom.xml`, dependency bumps, `jlayer`, `json-parser`/`deprecated-utils`, Surefire tags |
+| `vdvil-parser-and-xstream` | `ParseFacade`, `MultimediaParser`, Gson vs XStream, XML allowlists, `dvlref` |
+| `vdvil-timing-and-renderers` | `OldRenderer` (v1) vs `Conductor` (v2), BPM/sample math, adding a renderer |
+| `vdvil-store-and-cache` | `Store.get()`, `SimpleCacheImpl`, MD5 retry, `FileRepresentation.NULL`, `BackStage.cache()` |
+| `vdvil-testing-and-binding` | `binding-layer`, `BackStage`, `VdvilWavConfig`/`VdvilAudioConfig`, JUnit tags, SLF4J |
+
 - Some agent environments provide shared skills outside the repo; check your own skill directory. In particular, look for a `pragmatic-scripting` skill before writing helper scripts, CI steps, Makefile targets or QC glue: ship the smallest thing that catches the observed failure and don't build a framework.
 
 ## CI
