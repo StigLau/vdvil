@@ -41,7 +41,7 @@ Notes:
 - Some tests in `simple-cache` / renderers fetch audio from `https://s3.amazonaws.com/dvl-test-music/...` — network needed.
 - Debug logging: `-Dorg.slf4j.simpleLogger.defaultLogLevel=debug`.
 - Dependency versions are declared only in the root `pom.xml`: shared libraries (xstream, gson) and internal modules in `<dependencyManagement>`, slf4j and junit (Jupiter) in the root `<dependencies>` block inherited by all modules. Bump versions there, not in module poms — sole exception is `jlayer` 1.0.1, pinned in `audio-renderer/pom.xml`.
-- Tests use JUnit Jupiter (`@Test`, `@Tag`). The `ex-integration` profile excludes `IntegrationTest`-tagged tests; without the profile the default surefire config excludes the `Deprecated` group instead.
+- Tests use JUnit Jupiter (`@Test`, `@Tag`). Both the default config and the `ex-integration` profile exclude `IntegrationTest`-tagged tests (they need external audio assets). `@Tag("Deprecated")` tests still run.
 
 ## Conventions
 
